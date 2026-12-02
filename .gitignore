@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+
+# CSV bruto extraído do zip (o zip original fica no repositório)
+dados_brutos/datatran2025.csv
+
+# contém a chave para apagar o snapshot publicado
+snapshot_publicado.json
+
+# capturas de trabalho
+prints/full.png
+prints/filtrado.png

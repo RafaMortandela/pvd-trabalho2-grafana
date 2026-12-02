@@ -1,0 +1,1305 @@
+{
+  "uid": "acidentes-prf-2025",
+  "title": "Acidentes nas rodovias federais · PRF 2025",
+  "description": "Quando, por que e onde se morre nas rodovias federais brasileiras. Fonte: PRF, Dados Abertos.",
+  "tags": [
+    "PRF",
+    "acidentes",
+    "PVD"
+  ],
+  "timezone": "utc",
+  "editable": true,
+  "graphTooltip": 1,
+  "time": {
+    "from": "2025-01-01T00:00:00.000Z",
+    "to": "2025-12-31T23:59:59.000Z"
+  },
+  "timepicker": {},
+  "refresh": "",
+  "schemaVersion": 40,
+  "version": 1,
+  "templating": {
+    "list": [
+      {
+        "name": "uf",
+        "label": "UF",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "prf-pg"
+        },
+        "query": "SELECT DISTINCT uf FROM acidentes ORDER BY 1",
+        "definition": "SELECT DISTINCT uf FROM acidentes ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 1,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0
+      },
+      {
+        "name": "classificacao",
+        "label": "Classificação do acidente",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "prf-pg"
+        },
+        "query": "SELECT DISTINCT classificacao_acidente FROM acidentes ORDER BY 1",
+        "definition": "SELECT DISTINCT classificacao_acidente FROM acidentes ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 1,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0
+      },
+      {
+        "name": "clima",
+        "label": "Condição meteorológica",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "prf-pg"
+        },
+        "query": "SELECT DISTINCT condicao_meteorologica FROM acidentes ORDER BY 1",
+        "definition": "SELECT DISTINCT condicao_meteorologica FROM acidentes ORDER BY 1",
+        "multi": true,
+        "includeAll": true,
+        "refresh": 1,
+        "sort": 1,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Fonte: Dados Abertos da PRF",
+      "type": "link",
+      "targetBlank": true,
+      "icon": "external link",
+      "url": "https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Visão geral",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Acidentes",
+      "description": "Número de ocorrências registradas pela PRF no período e nos filtros escolhidos.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS \"Acidentes\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5470c6",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "transformations": []
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Mortos",
+      "description": "Soma de mortos nas ocorrências filtradas.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(mortos) AS \"Mortos\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#c0392b",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "transformations": []
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Feridos graves",
+      "description": "Soma de feridos graves nas ocorrências filtradas.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(feridos_graves) AS \"Feridos graves\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#e67e22",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "transformations": []
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Letalidade (mortos a cada 100 acidentes)",
+      "description": "Mortos ÷ acidentes × 100. É a medida de gravidade usada em todo o dashboard: permite comparar recortes de tamanhos diferentes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(100.0 * SUM(mortos) / NULLIF(COUNT(*), 0), 1) AS \"Letalidade\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 8
+              },
+              {
+                "color": "red",
+                "value": 12
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "transformations": []
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Evolução semanal: acidentes e mortos",
+      "description": "Total de acidentes (eixo esquerdo) e de mortos (eixo direito) por semana, de segunda a domingo. Arraste o mouse sobre o gráfico para aproximar um período.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('week', data_hora) AS time, COUNT(*) AS \"Acidentes\", SUM(mortos) AS \"Mortos\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "pointSize": 4,
+            "showPoints": "auto",
+            "axisLabel": "Acidentes por semana"
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5470c6"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mortos"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c0392b"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Mortos por semana"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 7,
+      "type": "row",
+      "title": "P1 · Quando os acidentes acontecem e quando são mais graves?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 8,
+      "type": "barchart",
+      "title": "Acidentes e letalidade por hora do dia",
+      "description": "Barras azuis: número de acidentes em cada hora (eixo esquerdo). Barras vermelhas: mortos a cada 100 acidentes naquela hora (eixo direito). Mais acidentes não significa acidentes mais graves.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT lpad(hora::text, 2, '0') || 'h' AS \"Hora\", COUNT(*) AS \"Acidentes\", ROUND(100.0 * SUM(mortos) / NULLIF(COUNT(*), 0), 1) AS \"Letalidade\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) GROUP BY hora ORDER BY hora"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "axisLabel": ""
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Acidentes"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5470c6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Letalidade"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c0392b"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Hora",
+        "orientation": "vertical",
+        "groupWidth": 0.8,
+        "barWidth": 0.9,
+        "showValue": "never",
+        "xTickLabelSpacing": 0,
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Mapa de calor: dia da semana × hora",
+      "description": "Cada célula mostra o número de acidentes naquele dia da semana e hora. Quanto mais vermelha, mais acidentes. Use o filtro de Classificação = Com Vítimas Fatais para ver só os acidentes com mortes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT substr(dia_semana_curto, 3) AS \"Dia\", COUNT(*) FILTER (WHERE hora = 0) AS \"00h\", COUNT(*) FILTER (WHERE hora = 1) AS \"01h\", COUNT(*) FILTER (WHERE hora = 2) AS \"02h\", COUNT(*) FILTER (WHERE hora = 3) AS \"03h\", COUNT(*) FILTER (WHERE hora = 4) AS \"04h\", COUNT(*) FILTER (WHERE hora = 5) AS \"05h\", COUNT(*) FILTER (WHERE hora = 6) AS \"06h\", COUNT(*) FILTER (WHERE hora = 7) AS \"07h\", COUNT(*) FILTER (WHERE hora = 8) AS \"08h\", COUNT(*) FILTER (WHERE hora = 9) AS \"09h\", COUNT(*) FILTER (WHERE hora = 10) AS \"10h\", COUNT(*) FILTER (WHERE hora = 11) AS \"11h\", COUNT(*) FILTER (WHERE hora = 12) AS \"12h\", COUNT(*) FILTER (WHERE hora = 13) AS \"13h\", COUNT(*) FILTER (WHERE hora = 14) AS \"14h\", COUNT(*) FILTER (WHERE hora = 15) AS \"15h\", COUNT(*) FILTER (WHERE hora = 16) AS \"16h\", COUNT(*) FILTER (WHERE hora = 17) AS \"17h\", COUNT(*) FILTER (WHERE hora = 18) AS \"18h\", COUNT(*) FILTER (WHERE hora = 19) AS \"19h\", COUNT(*) FILTER (WHERE hora = 20) AS \"20h\", COUNT(*) FILTER (WHERE hora = 21) AS \"21h\", COUNT(*) FILTER (WHERE hora = 22) AS \"22h\", COUNT(*) FILTER (WHERE hora = 23) AS \"23h\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) GROUP BY dia_semana_curto ORDER BY dia_semana_curto"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "color-background",
+              "mode": "gradient"
+            },
+            "width": 58,
+            "inspect": false
+          },
+          "color": {
+            "mode": "continuous-YlRd"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dia"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "P2 · Quais causas e tipos de acidente concentram as mortes?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 11,
+      "type": "barchart",
+      "title": "Top 10 causas por número de mortos",
+      "description": "Causa presumível registrada pela PRF. As barras mostram o total de mortos; passe o mouse para ver também a quantidade de acidentes e a letalidade de cada causa.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 10,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN length(causa_acidente) > 42 THEN left(causa_acidente, 40) || '…' ELSE causa_acidente END AS \"Causa\", SUM(mortos) AS \"Mortos\", COUNT(*) AS \"Acidentes\", ROUND(100.0 * SUM(mortos) / NULLIF(COUNT(*), 0), 1) AS \"Letalidade\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) GROUP BY 1 ORDER BY 2 DESC LIMIT 10"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#c0392b"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Acidentes"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": true,
+                  "tooltip": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Letalidade"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": true,
+                  "tooltip": false
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Causa",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "groupWidth": 0.75,
+        "barWidth": 0.9,
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 12,
+      "type": "bargauge",
+      "title": "Letalidade por tipo de acidente (mortos a cada 100)",
+      "description": "Quantos mortos cada tipo de acidente produz a cada 100 ocorrências. Verde: até 5; amarelo: 5 a 15; vermelho: acima de 15.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 32,
+        "w": 8,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT tipo_acidente AS \"Tipo\", ROUND(100.0 * SUM(mortos) / NULLIF(COUNT(*), 0), 1) AS \"Letalidade\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) GROUP BY 1 HAVING COUNT(*) >= 30 ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#f2c94c",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 15
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 14,
+        "maxVizHeight": 22
+      },
+      "transformations": []
+    },
+    {
+      "id": 13,
+      "type": "piechart",
+      "title": "Distribuição dos mortos por tipo de acidente",
+      "description": "Participação de cada tipo de acidente no total de mortos. Os tipos com menos de 5% das mortes foram agrupados em Outros.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 32,
+        "w": 6,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH t AS (SELECT tipo_acidente, SUM(mortos) AS m FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) GROUP BY 1), s AS (SELECT SUM(m) AS tot FROM t) SELECT CASE WHEN m >= 0.05 * tot THEN tipo_acidente ELSE 'Outros' END AS \"Tipo\", SUM(m) AS \"Mortos\" FROM t, s GROUP BY 1 ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "P3 · Em quais estados e trechos se concentram os acidentes mais graves?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 15,
+      "type": "geomap",
+      "title": "Mapa dos acidentes",
+      "description": "Mancha de calor: densidade de todos os acidentes filtrados. Pontos vermelhos: acidentes com pelo menos um morto (o tamanho cresce com o número de mortos).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 10,
+        "h": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT latitude, longitude FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) AND latitude IS NOT NULL"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT latitude, longitude, mortos AS \"Mortos\", municipio AS \"Município\", trecho AS \"Trecho\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) AND fatal AND latitude IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "view": {
+          "id": "coords",
+          "lat": -15,
+          "lon": -52,
+          "zoom": 3.9,
+          "allLayers": true
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showAttribution": true
+        },
+        "basemap": {
+          "type": "osm-standard",
+          "name": "OpenStreetMap",
+          "config": {}
+        },
+        "layers": [
+          {
+            "type": "heatmap",
+            "name": "Densidade de acidentes",
+            "filterData": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "blur": 10,
+              "radius": 2,
+              "weight": {
+                "fixed": 1,
+                "min": 0,
+                "max": 1
+              }
+            },
+            "tooltip": false,
+            "opacity": 0.3
+          },
+          {
+            "type": "markers",
+            "name": "Acidentes fatais",
+            "filterData": {
+              "id": "byRefId",
+              "options": "B"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "color": {
+                  "fixed": "#8e1b10"
+                },
+                "opacity": 0.6,
+                "size": {
+                  "field": "Mortos",
+                  "fixed": 3,
+                  "min": 2,
+                  "max": 12
+                },
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                }
+              }
+            },
+            "tooltip": true
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 16,
+      "type": "barchart",
+      "title": "Mortos e letalidade por UF",
+      "description": "Barras vermelhas: total de mortos em cada estado (eixo esquerdo), em ordem decrescente. Barras laranja: mortos a cada 100 acidentes (eixo direito). Estados com poucos acidentes podem ter letalidade alta.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 44,
+        "w": 14,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT uf AS \"UF\", SUM(mortos) AS \"Mortos\", ROUND(100.0 * SUM(mortos) / NULLIF(COUNT(*), 0), 1) AS \"Letalidade\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) GROUP BY uf ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mortos"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c0392b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Letalidade"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e67e22"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "UF",
+        "orientation": "vertical",
+        "groupWidth": 0.8,
+        "barWidth": 0.9,
+        "showValue": "never",
+        "xTickLabelSpacing": 0,
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 17,
+      "type": "table",
+      "title": "Trechos críticos de 10 km (mais mortos)",
+      "description": "Rodovia, UF e faixa de 10 km com mais mortos no período. O município é o que mais aparece nos registros do trecho. A coluna Mortos fica mais vermelha quanto maior o valor.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "prf-pg"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 53,
+        "w": 14,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "prf-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT trecho AS \"Trecho\", mode() WITHIN GROUP (ORDER BY municipio) AS \"Município\", COUNT(*) AS \"Acidentes\", SUM(mortos) AS \"Mortos\", SUM(feridos_graves) AS \"Feridos graves\", ROUND(100.0 * SUM(mortos) / NULLIF(COUNT(*), 0), 1) AS \"Letalidade\" FROM acidentes WHERE $__timeFilter(data_hora) AND uf IN ($uf) AND classificacao_acidente IN ($classificacao) AND condicao_meteorologica IN ($clima) AND trecho <> 'Não informado' GROUP BY trecho ORDER BY 4 DESC, 3 DESC LIMIT 15"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mortos"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-YlRd"
+                }
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Letalidade"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trecho"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 175
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Município"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 165
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Acidentes"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mortos"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Feridos graves"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": []
+    }
+  ]
+}
